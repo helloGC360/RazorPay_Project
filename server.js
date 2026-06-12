@@ -1,7 +1,7 @@
 require("dotenv").config();
 
 
-
+const path = require("path");
 const express = require("express");
 const Razorpay = require("razorpay");
 const cors = require("cors");
@@ -15,10 +15,10 @@ app.use(express.json());
 
 
 
-app.get("/", (req, res) => {
-  res.render("index.html");
-});
 
+app.get("/", (req, res) => {
+  res.sendFile(path.join(__dirname, "index.html"));
+});
 const razorpay = new Razorpay({
   key_id: process.env.RAZORPAY_KEY_ID,
   key_secret: process.env.RAZORPAY_KEY_SECRET,

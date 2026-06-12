@@ -1,0 +1,249 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Support Us</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Inter,sans-serif;
+}
+
+body{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(-45deg,#667eea,#764ba2,#6a11cb,#2575fc);
+    background-size:400% 400%;
+    animation:gradientMove 10s ease infinite;
+    padding:20px;
+}
+
+@keyframes gradientMove{
+    0%{background-position:0% 50%;}
+    50%{background-position:100% 50%;}
+    100%{background-position:0% 50%;}
+}
+
+.card{
+    width:100%;
+    max-width:420px;
+    background:rgba(255,255,255,0.15);
+    backdrop-filter:blur(20px);
+    border:1px solid rgba(255,255,255,0.2);
+    border-radius:24px;
+    padding:30px;
+    color:white;
+    text-align:center;
+    box-shadow:0 20px 40px rgba(0,0,0,0.25);
+    animation:float 4s ease-in-out infinite;
+}
+
+@keyframes float{
+    0%,100%{transform:translateY(0);}
+    50%{transform:translateY(-8px);}
+}
+
+.emoji{
+    font-size:60px;
+    margin-bottom:15px;
+}
+
+h1{
+    margin-bottom:10px;
+}
+
+p{
+    opacity:.9;
+    margin-bottom:25px;
+}
+
+.input-box{
+    margin-bottom:20px;
+}
+
+input{
+    width:100%;
+    padding:16px;
+    border:none;
+    border-radius:14px;
+    font-size:18px;
+    outline:none;
+    text-align:center;
+}
+
+button{
+    width:100%;
+    border:none;
+    cursor:pointer;
+    padding:16px;
+    border-radius:14px;
+    font-size:18px;
+    font-weight:700;
+    background:#fff;
+    color:#6a11cb;
+    transition:.3s;
+}
+
+button:hover{
+    transform:translateY(-3px);
+}
+
+button:active{
+    transform:scale(.98);
+}
+
+.footer{
+    margin-top:20px;
+    font-size:14px;
+    opacity:.8;
+}
+
+/* Toast */
+
+.toast{
+    position:fixed;
+    top:20px;
+    right:20px;
+    min-width:280px;
+    max-width:350px;
+    padding:16px 20px;
+    border-radius:14px;
+    color:white;
+    font-weight:600;
+    box-shadow:0 10px 30px rgba(0,0,0,.25);
+    transform:translateX(400px);
+    transition:.4s ease;
+    z-index:9999;
+}
+
+.toast.show{
+    transform:translateX(0);
+}
+
+.toast.success{
+    background:linear-gradient(135deg,#00c853,#00e676);
+}
+
+.toast.error{
+    background:linear-gradient(135deg,#ff1744,#ff5252);
+}
+
+.toast.info{
+    background:linear-gradient(135deg,#2196f3,#42a5f5);
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+    <div class="emoji">❤️</div>
+
+    <h1>Support Our Project</h1>
+
+    <p>Enter any amount you'd like to contribute.</p>
+
+    <div class="input-box">
+        <input
+            type="number"
+            id="amount"
+            min="1"
+            placeholder="Enter Amount (₹)">
+    </div>
+
+    <button onclick="payNow()">
+        Pay Now
+    </button>
+
+    <div class="footer">
+        Secure payment powered by Razorpay
+    </div>
+
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<script>
+
+function showToast(message,type="success"){
+
+    const toast=document.getElementById("toast");
+
+    toast.innerHTML=message;
+
+    toast.className=`toast ${type} show`;
+
+    setTimeout(()=>{
+        toast.classList.remove("show");
+    },4000);
+}
+
+function payNow(){
+
+    const amount=document.getElementById("amount").value;
+
+    if(!amount || amount <= 0){
+        showToast("❌ Please enter a valid amount","error");
+        return;
+    }
+
+    const options = {
+
+        key:"rzp_test_T0cJNPIfAVf8R4",
+
+        amount:amount*100,
+
+        currency:"INR",
+
+        name:"Your Company",
+
+        description:"Support Payment",
+
+        image:"https://cdn-icons-png.flaticon.com/512/3135/3135715.png",
+
+        handler:function(response){
+
+            showToast(
+                `🎉 Payment Successful<br><br>ID: ${response.razorpay_payment_id}`,
+                "success"
+            );
+
+            console.log(response);
+        },
+
+        theme:{
+            color:"#6a11cb"
+        }
+    };
+
+    const rzp = new Razorpay(options);
+
+    rzp.on("payment.failed",function(response){
+
+        showToast(
+            `❌ Payment Failed<br><br>${response.error.description}`,
+            "error"
+        );
+
+        console.log(response);
+    });
+
+    rzp.open();
+}
+
+</script>
+
+</body>
+</html>
+
